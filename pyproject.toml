@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netconfig"
-version = "0.1.0"
-description = "Evaluate internet resources and other configurations against a listed set of targets."
+version = "0.2.0"
+description = "Evaluate listed internet endpoints and parse the facts a consultant needs."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

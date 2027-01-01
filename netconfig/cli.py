@@ -18,8 +18,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="netconfig",
         description=(
-            "Run listed checks against listed targets from a config file "
-            "and write a report. This skeleton does not scan ranges."
+            "Run listed checks against listed endpoints from a config file "
+            "and write a consultant report. This tool does not scan ranges."
         ),
     )
     parser.add_argument("--version", action="version", version=f"netconfig {__version__}")
@@ -30,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-c",
         "--config",
         required=True,
-        help="path to a TOML config listing targets and checks",
+        help="path to a TOML config listing endpoints and checks",
     )
     run_parser.add_argument(
         "--json",
@@ -43,7 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="suppress the human-readable report on stdout",
     )
 
-    sub.add_parser("checks", help="list the checks this skeleton knows about")
+    sub.add_parser("checks", help="list the checks this tool knows about")
     return parser
 
 

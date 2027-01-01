@@ -1,5 +1,6 @@
 """Check registry. Add a module and register it here to grow the tool."""
 
+
 from __future__ import annotations
 
 from netconfig.checks.base import Check
