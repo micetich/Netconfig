@@ -1,0 +1,19 @@
+# Example Netconfig skeleton config.
+# Only the targets listed here are checked. Do not put CIDR ranges or port ranges.
+
+timeout_seconds = 5
+warn_days = 14
+checks = ["dns", "tcp", "http", "tls"]
+
+[[targets]]
+name = "example"
+host = "example.com"
+url = "https://example.com/"
+ports = [80, 443]
+tls_port = 443
+
+[[targets]]
+name = "example-www"
+host = "www.example.com"
+url = "https://www.example.com/"
+ports = [443]

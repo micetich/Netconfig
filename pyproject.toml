@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netconfig"
+version = "0.1.0"
+description = "Evaluate internet resources and other configurations against a listed set of targets."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+netconfig = "netconfig.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["netconfig*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
