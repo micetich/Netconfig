@@ -1,19 +1,22 @@
-# Example Netconfig skeleton config.
-# Only the targets listed here are checked. Do not put CIDR ranges or port ranges.
+# Example Netconfig consultant config.
+# Only the endpoints listed here are checked. Do not put CIDR ranges or port ranges.
+# `[[targets]]` is still accepted as the skeleton name for the same records.
 
 timeout_seconds = 5
 warn_days = 14
 checks = ["dns", "tcp", "http", "tls"]
 
-[[targets]]
+[[endpoints]]
 name = "example"
 host = "example.com"
 url = "https://example.com/"
 ports = [80, 443]
 tls_port = 443
 
-[[targets]]
+[[endpoints]]
 name = "example-www"
 host = "www.example.com"
 url = "https://www.example.com/"
 ports = [443]
+# This endpoint inherits the default checks above. Override with:
+# checks = ["dns", "http", "tls"]

@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from netconfig.checks.dns import DnsCheck
 from netconfig.checks.http import HttpCheck
 from netconfig.checks.tcp import TcpCheck
-from netconfig.models import CheckResult, RunConfig, Target
+from netconfig.models import CheckResult, Endpoint, RunConfig
 from netconfig.report import format_human
 from netconfig.runner import run_checks
 
@@ -16,11 +16,11 @@ from netconfig.runner import run_checks
 REQUIRED_KEYS = {"target", "check", "status", "summary", "details", "duration_ms"}
 
 
-def _config_for(target: Target, checks: tuple[str, ...]) -> RunConfig:
+def _config_for(endpoint: Endpoint, checks: tuple[str, ...]) -> RunConfig:
     return RunConfig(
         timeout_seconds=2.0,
         checks=checks,
-        targets=(target,),
+        endpoints=(endpoint,),
         warn_days=14,
         source_path="inline",
     )
@@ -28,8 +28,8 @@ def _config_for(target: Target, checks: tuple[str, ...]) -> RunConfig:
 
 class CheckResultShapeTests(unittest.TestCase):
     def test_dns_result_shape_for_localhost(self) -> None:
-        target = Target(name="local", host="localhost")
-        result = DnsCheck().timed_run(target, _config_for(target, ("dns",)))
+        endpoint = Endpoint(name="local", host="localhost")
+        result = DnsCheck().timed_run(endpoint, _config_for(endpoint, ("dns",)))
         payload = result.to_dict()
         self.assertEqual(set(payload), REQUIRED_KEYS)
         self.assertEqual(payload["target"], "local")
@@ -38,6 +38,7 @@ class CheckResultShapeTests(unittest.TestCase):
         self.assertIsInstance(payload["summary"], str)
         self.assertIsInstance(payload["details"], dict)
         self.assertIn("addresses", payload["details"])
+        self.assertIn("records", payload["details"])
         self.assertGreaterEqual(payload["duration_ms"], 0)
         json.dumps(payload)
 
@@ -57,24 +58,30 @@ class CheckResultShapeTests(unittest.TestCase):
         thread.start()
         port = server.server_address[1]
         try:
-            target = Target(
+            endpoint = Endpoint(
                 name="local-http",
                 host="127.0.0.1",
                 url=f"http://127.0.0.1:{port}/",
                 ports=(port,),
             )
-            config = _config_for(target, ("tcp", "http"))
-            tcp_result = TcpCheck().timed_run(target, config)
-            http_result = HttpCheck().timed_run(target, config)
+            config = _config_for(endpoint, ("tcp", "http"))
+            tcp_result = TcpCheck().timed_run(endpoint, config)
+            http_result = HttpCheck().timed_run(endpoint, config)
             for result in (tcp_result, http_result):
                 self.assertEqual(set(result.to_dict()), REQUIRED_KEYS)
                 self.assertEqual(result.status, "pass")
+            self.assertEqual(tcp_result.details["attempts"][0]["outcome"], "open")
+            self.assertIsNotNone(tcp_result.details["attempts"][0]["connect_ms"])
+            self.assertEqual(http_result.details["status_code"], 200)
+            self.assertEqual(http_result.details["headers"].get("content-type"), "text/plain")
 
             report = run_checks(config)
             human = format_human(report)
             self.assertIn("local-http", human)
             self.assertEqual(report.summary["pass"], 2)
             self.assertEqual(len(report.to_dict()["results"]), 2)
+            self.assertEqual(len(report.to_dict()["endpoints"]), 1)
+            self.assertIn("facts", report.to_dict()["endpoints"][0])
         finally:
             server.shutdown()
             server.server_close()
